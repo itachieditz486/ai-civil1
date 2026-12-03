@@ -1,0 +1,23 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14' }
+      # VexBot is a compile-only dependency. It is not committed; supply it as a secret-free download URL
+      # variable (repo Settings > Variables > VEXBOT_JAR_URL) pointing at the official release asset.
+      - name: Fetch VexBot (compile-only)
+        env:
+          VEXBOT_JAR_URL: ${{ vars.VEXBOT_JAR_URL }}
+        run: |
+          mkdir -p libs
+          test -n "$VEXBOT_JAR_URL" || { echo "Set repo variable VEXBOT_JAR_URL"; exit 1; }
+          curl -fsSL "$VEXBOT_JAR_URL" -o libs/vexbot-3_1_15mc1_21_11.jar
+      - run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: uk_ai_companion, path: build/libs/*.jar }

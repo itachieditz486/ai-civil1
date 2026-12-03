@@ -1,0 +1,25 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+version = '0.1.0'
+group = 'uk.aicompanion'
+base { archivesName = 'uk_ai_companion' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // VexBot is compile-only and never bundled. Put your own copy in libs/ (git-ignored).
+    modCompileOnly files('libs/vexbot-3_1_15mc1_21_11.jar')
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+java { withSourcesJar() }
+test { useJUnitPlatform() }
